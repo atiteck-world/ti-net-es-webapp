@@ -18,10 +18,15 @@ export type GoogleFormTarget = {
 /** Post values into a Google Form, which stores them in its linked Google Sheet. */
 async function postToGoogleForm({ env, values }: GoogleFormTarget) {
   let config: { action: string; fields: Record<string, string> };
+  // Accept the value however it was pasted: bare JSON, wrapped in quotes, or with a leading "NAME=".
+  let raw = process.env[env]!.trim();
+  if (raw.startsWith(`${env}=`)) raw = raw.slice(env.length + 1).trim();
+  if (/^(['"]).*\1$/s.test(raw)) raw = raw.slice(1, -1);
   try {
-    config = JSON.parse(process.env[env]!);
-  } catch {
-    console.error(`[deliver] ${env} is not valid JSON; re-copy it from the setup script output.`);
+    config = JSON.parse(raw);
+    if (typeof config.action !== "string" || !config.fields) throw new Error("missing action/fields");
+  } catch (err) {
+    console.error(`[deliver] ${env} could not be read (${(err as Error).message}). It should look like {"action":"https://docs.google.com/forms/...","fields":{...}}`);
     return false;
   }
   const body = new URLSearchParams();
