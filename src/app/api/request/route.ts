@@ -36,6 +36,8 @@ export async function POST(req: Request) {
   const service = allServices.find((s) => s.slug === data.service);
   const serviceName = service ? `${service.name} (${service.category.name})` : "Other / not sure";
   const reference = makeReference();
+  const urgencyLabel = urgencyOptions.find((o) => o.value === data.urgency)?.label ?? data.urgency;
+  const timeLabel = data.time ? (timeOptions.find((o) => o.value === data.time)?.label ?? data.time) : "";
 
   const ok = await deliver(
     "service-request",
@@ -46,15 +48,32 @@ export async function POST(req: Request) {
       ["Job description", data.description],
       ["Area / town", data.area],
       ["GhanaPost GPS", data.gpsAddress],
-      ["Urgency", urgencyOptions.find((o) => o.value === data.urgency)?.label ?? data.urgency],
+      ["Urgency", urgencyLabel],
       ["Preferred date", data.date],
-      ["Preferred time", timeOptions.find((o) => o.value === data.time)?.label ?? data.time],
+      ["Preferred time", timeLabel],
       ["Name", data.name],
       ["Phone", data.phone],
       ["Reachable on WhatsApp", data.whatsapp ? "Yes" : "No"],
       ["Email", data.email],
     ],
     { reference, ...data, serviceName },
+    {
+      env: "GOOGLE_FORM_REQUEST",
+      values: {
+        reference,
+        service: serviceName,
+        description: data.description,
+        area: data.area,
+        gpsAddress: data.gpsAddress,
+        urgency: urgencyLabel,
+        date: data.date,
+        time: timeLabel,
+        name: data.name,
+        phone: data.phone,
+        whatsapp: data.whatsapp ? "Yes" : "No",
+        email: data.email,
+      },
+    },
   );
 
   if (!ok) return NextResponse.json({ error: "We couldn't send your request right now." }, { status: 502 });
