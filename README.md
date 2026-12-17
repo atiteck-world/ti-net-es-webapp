@@ -1,0 +1,36 @@
+# Ti-Net Engineering Services: Website (Phase 1)
+
+Next.js 16 + Tailwind CSS 4 marketing and service-request site. See [WEBSITE_PLAN.md](WEBSITE_PLAN.md) for the full roadmap.
+
+## Run locally
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start   # production build
+```
+
+## Where to edit things
+
+| What | File |
+|---|---|
+| Phone numbers, WhatsApp number, email, hours, **Ti-Net fee %** | `src/lib/site.ts` |
+| Services catalogue (categories, services, what's included) | `src/data/services.ts` |
+| FAQ | `src/data/faq.ts` |
+| Logo | `public/logo.png` (header), `src/app/icon.svg` (browser tab) |
+| Colours & fonts | `src/app/globals.css` (`@theme`), `src/app/layout.tsx` |
+
+Adding a service to `services.ts` automatically creates its page, adds it to the request form, the footer, the sitemap and search-engine data.
+
+## Receiving requests and applications
+
+Submissions from **Request a Service** (`/api/request`) and **Join as an Artisan** (`/api/join`) are always written to the server log. To actually receive them, copy `.env.example` to `.env.local` (or set the variables on your host) and enable at least one channel:
+
+- **Email**: create a free [Resend](https://resend.com) account, verify your domain, and set `RESEND_API_KEY`, `NOTIFY_EMAIL_TO`, `NOTIFY_EMAIL_FROM`.
+- **Google Sheet / any webhook**: set `SUBMISSIONS_WEBHOOK_URL` to an endpoint that accepts JSON (e.g. a Google Apps Script web app that appends a row).
+
+If a channel is configured but fails, the customer sees an error with call/WhatsApp fallbacks, so no request is silently lost.
+
+## Deploy
+
+Push to GitHub and import into [Vercel](https://vercel.com). Set `NEXT_PUBLIC_SITE_URL` to the live domain plus the delivery variables above.
