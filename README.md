@@ -26,6 +26,7 @@ Adding a service to `services.ts` automatically creates its page, adds it to the
 
 Submissions from **Request a Service** (`/api/request`) and **Join as an Artisan** (`/api/join`) are always written to the server log. To actually receive them, copy `.env.example` to `.env.local` (or set the variables on your host) and enable at least one channel:
 
+- **Google Form + Sheet** (service requests → `GOOGLE_FORM_REQUEST`, artisan applications → `GOOGLE_FORM_JOIN`): run [scripts/google-form-setup.gs](scripts/google-form-setup.gs) once at [script.google.com](https://script.google.com) while signed in to the Ti-Net Google account. It creates the form and a linked response sheet, then prints a `GOOGLE_FORM_REQUEST=...` line to paste into `.env.local` and your host's settings. In the form's **Responses** tab, turn on *Get email notifications for new responses* to get an email for each request.
 - **Email**: create a free [Resend](https://resend.com) account, verify your domain, and set `RESEND_API_KEY`, `NOTIFY_EMAIL_TO`, `NOTIFY_EMAIL_FROM`.
 - **Google Sheet / any webhook**: set `SUBMISSIONS_WEBHOOK_URL` to an endpoint that accepts JSON (e.g. a Google Apps Script web app that appends a row).
 

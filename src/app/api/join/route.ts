@@ -53,6 +53,22 @@ export async function POST(req: Request) {
       ["Has own tools", data.ownTools ? "Yes" : "No"],
     ],
     { reference, ...data, trades },
+    {
+      env: "GOOGLE_FORM_JOIN",
+      values: {
+        reference,
+        name: data.name,
+        phone: data.phone,
+        email: data.email,
+        location: data.location,
+        trades,
+        experience: data.experience,
+        certifications: data.certifications,
+        about: data.about,
+        ghanaCard: data.ghanaCard ? "Yes" : "No",
+        ownTools: data.ownTools ? "Yes" : "No",
+      },
+    },
   );
 
   if (!ok) return NextResponse.json({ error: "We couldn't send your application right now." }, { status: 502 });

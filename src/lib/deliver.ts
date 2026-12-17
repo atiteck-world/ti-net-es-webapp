@@ -8,12 +8,55 @@ export function makeReference(prefix = "TN") {
   return `${prefix}-${Array.from(bytes, (b) => alphabet[b % alphabet.length]).join("")}`;
 }
 
+export type GoogleFormTarget = {
+  /** Name of the env var holding the form config printed by scripts/google-form-setup.gs */
+  env: string;
+  /** Values keyed by the field keys used in the setup script. */
+  values: Record<string, string>;
+};
+
+/** Post values into a Google Form, which stores them in its linked Google Sheet. */
+async function postToGoogleForm({ env, values }: GoogleFormTarget) {
+  let config: { action: string; fields: Record<string, string> };
+  try {
+    config = JSON.parse(process.env[env]!);
+  } catch {
+    console.error(`[deliver] ${env} is not valid JSON; re-copy it from the setup script output.`);
+    return false;
+  }
+  const body = new URLSearchParams();
+  for (const [key, entry] of Object.entries(config.fields)) {
+    if (values[key]) body.append(entry, values[key]);
+  }
+  try {
+    const r = await fetch(config.action, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+      redirect: "manual",
+    });
+    // Google answers a successful submission with 200 (or a redirect to the confirmation page).
+    const ok = r.ok || (r.status >= 300 && r.status < 400);
+    if (!ok) console.error(`[deliver] Google Form failed: ${r.status}`);
+    return ok;
+  } catch (err) {
+    console.error("[deliver] Google Form error", err);
+    return false;
+  }
+}
+
 /**
  * Deliver a form submission to Ti-Net staff.
  * Channels are enabled by environment variables (see .env.example).
  * Returns false only if at least one channel is configured and every configured channel failed.
  */
-export async function deliver(kind: "service-request" | "artisan-application", subject: string, lines: [string, string][], data: unknown) {
+export async function deliver(
+  kind: "service-request" | "artisan-application",
+  subject: string,
+  lines: [string, string][],
+  data: unknown,
+  googleForm?: GoogleFormTarget,
+) {
   const text = lines.map(([k, v]) => `${k}: ${v || "-"}`).join("\n");
   const receivedAt = new Date().toISOString();
 
@@ -62,8 +105,12 @@ export async function deliver(kind: "service-request" | "artisan-application", s
     );
   }
 
+  if (googleForm && process.env[googleForm.env]) {
+    attempts.push(postToGoogleForm(googleForm));
+  }
+
   if (attempts.length === 0) {
-    console.warn("[deliver] No delivery channel configured; submission was only logged. Set RESEND_API_KEY or SUBMISSIONS_WEBHOOK_URL.");
+    console.warn("[deliver] No delivery channel configured; submission was only logged. See .env.example.");
     return true;
   }
   const results = await Promise.all(attempts);
