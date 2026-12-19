@@ -8,7 +8,8 @@ export const site = {
   tagline: "Skilled craftsmen for the 21st century",
   description:
     "Ti-Net Engineering Services connects homes and businesses in Ghana to vetted engineers and artisans: electrical, AC, plumbing, masonry, carpentry, interiors, security systems and more.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  /** The live address, used in the sitemap, robots.txt and search/social previews. Change it when the domain is connected. */
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://tinet.at-suite.workers.dev",
 
   phones: [
     { display: "024 611 6669", tel: "+233246116669" },
