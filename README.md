@@ -32,6 +32,23 @@ Submissions from **Request a Service** (`/api/request`) and **Join as an Artisan
 
 If a channel is configured but fails, the customer sees an error with call/WhatsApp fallbacks, so no request is silently lost.
 
-## Deploy
+## Deploy (Cloudflare Workers)
 
-Push to GitHub and import into [Vercel](https://vercel.com). Set `NEXT_PUBLIC_SITE_URL` to the live domain plus the delivery variables above.
+The site runs on Cloudflare Workers through the [OpenNext Cloudflare adapter](https://opennext.js.org/cloudflare). Config is in `wrangler.jsonc` and `open-next.config.ts`.
+
+```bash
+npm run preview   # build and run locally in the Workers runtime (http://localhost:8787)
+npm run deploy    # build and deploy from your machine (asks you to log in to Cloudflare once)
+```
+
+**Automatic deploys from GitHub:** in the Cloudflare dashboard go to **Workers & Pages → Create → Import a repository**, pick this repo, and use:
+
+- Build command: `npx opennextjs-cloudflare build`
+- Deploy command: `npx opennextjs-cloudflare deploy`
+
+**Settings:**
+
+- `NEXT_PUBLIC_SITE_URL`: add under **Settings → Build → Variables and secrets**. It is used while building, so redeploy after changing it.
+- `GOOGLE_FORM_REQUEST`, `GOOGLE_FORM_JOIN` (and any email/webhook settings): add as **Secrets** under **Settings → Variables and Secrets**, or with `npx wrangler secret put GOOGLE_FORM_REQUEST`.
+
+For local `preview`, put the same values in a `.dev.vars` file (git-ignored). Values in `.env.local` are also bundled when you build on your own machine, but settings stored in Cloudflare always take priority.
