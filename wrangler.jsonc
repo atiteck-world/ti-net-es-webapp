@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "ti-net-es-webapp",
+	"name": "tinet",
 	"main": ".open-next/worker.js",
 	"compatibility_date": "2026-12-16",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -12,7 +12,7 @@
 		{
 			// Self-reference service binding; the service name must match the worker name.
 			"binding": "WORKER_SELF_REFERENCE",
-			"service": "ti-net-es-webapp"
+			"service": "tinet"
 		}
 	],
 	// Keep variables set in the Cloudflare dashboard when deploying.
